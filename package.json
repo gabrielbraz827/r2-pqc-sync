@@ -1,0 +1,44 @@
+{
+  "name": "r2-pqc-sync",
+  "version": "0.1.0",
+  "description": "Bidirectional Obsidian vault synchronization with Cloudflare R2 using post-quantum cryptography.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "lint": "eslint src/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "cloudflare-r2",
+    "sync",
+    "post-quantum",
+    "ml-kem",
+    "encryption"
+  ],
+  "author": "Gabriel Braz",
+  "license": "MIT",
+  "dependencies": {
+    "@noble/ciphers": "^1.3.0",
+    "@noble/hashes": "^1.8.0",
+    "@noble/post-quantum": "^0.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "builtin-modules": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "globals": "^17.15.0",
+    "obsidian": "latest",
+    "tslib": "^2.8.1",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.1.0"
+  }
+}

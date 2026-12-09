@@ -1,0 +1,18 @@
+# Compiled output
+main.js
+*.js.map
+
+# Dependencies
+node_modules/
+
+# Plugin runtime data
+data.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test coverage
+coverage/
