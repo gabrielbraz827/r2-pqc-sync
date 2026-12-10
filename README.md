@@ -107,17 +107,18 @@ npm run build
 Copy `main.js`, `manifest.json`, and `styles.css` into your vault at:
 
 ```text
-<your-vault>/.obsidian/plugins/r2-pqc-sync/
+<your-vault>/.obsidian/plugins/cloudflare-pqc-sync/
 ```
 
 Reload Obsidian and enable **R2 Post-Quantum Sync** under **Settings → Community plugins**.
 
 ## Privacy & Network Usage
 
+- **Cloudflare account required**: A Cloudflare account with an R2 Object Storage bucket and API token (or a compatible S3 endpoint) is required to synchronize your vault.
 - **Direct user-configured storage only**: This plugin communicates exclusively with the Cloudflare R2 bucket (or custom S3-compatible endpoint) that you explicitly configure in settings.
 - **No telemetry or third-party servers**: No analytics, crash reports, usage metrics, or proxy servers are used.
 - **Client-side end-to-end encryption**: All note contents, attachments, and vault paths are encrypted locally on your device using ML-KEM-1024 and AES-256-GCM before any data is uploaded to Cloudflare R2.
-- **Local credential storage**: Your R2 credentials and encryption passphrase are stored locally in `.obsidian/plugins/r2-pqc-sync/data.json`, which is permanently excluded from synchronization.
+- **Local credential storage**: Your R2 credentials and encryption passphrase are stored locally in `.obsidian/plugins/cloudflare-pqc-sync/data.json`, which is permanently excluded from synchronization.
 
 ## Development
 

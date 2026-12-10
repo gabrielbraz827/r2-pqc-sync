@@ -73,7 +73,7 @@ describe("Path ignore rules", () => {
       configDir: ".obsidian",
     };
 
-    expect(shouldIgnorePath(".obsidian/plugins/r2-pqc-sync/data.json", opts)).toBe(true);
+    expect(shouldIgnorePath(".obsidian/plugins/cloudflare-pqc-sync/data.json", opts)).toBe(true);
     expect(shouldIgnorePath(".obsidian/app.json", opts)).toBe(false);
     expect(shouldIgnorePath(".git/HEAD", opts)).toBe(true);
     expect(shouldIgnorePath("notes/draft.tmp", opts)).toBe(true);

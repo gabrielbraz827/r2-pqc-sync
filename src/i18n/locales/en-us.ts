@@ -45,7 +45,6 @@ export const enUS = {
   "settings.heading.r2": "Cloudflare R2 connection",
   "settings.heading.crypto": "Post-quantum encryption",
   "settings.heading.sync": "Synchronization",
-  "settings.heading.general": "General",
 
   // R2 settings
   "settings.accountId.name": "Cloudflare account ID",

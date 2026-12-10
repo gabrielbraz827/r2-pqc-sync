@@ -12,6 +12,35 @@ export class R2PqcSyncSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
+    // General settings at the top without a heading (per Obsidian plugin guidelines).
+    new Setting(containerEl)
+      .setName(t("settings.language.name"))
+      .setDesc(t("settings.language.desc"))
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("auto", t("settings.language.auto"))
+          .addOption("en-US", t("settings.language.enUS"))
+          .setValue(this.plugin.settings.language)
+          .onChange(async (value) => {
+            this.plugin.settings.language = value as LanguagePreference;
+            await this.plugin.saveSettings();
+            this.plugin.applyLocale();
+            this.display();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName(t("settings.debugLogging.name"))
+      .setDesc(t("settings.debugLogging.desc"))
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.debugLogging)
+          .onChange(async (value) => {
+            this.plugin.settings.debugLogging = value;
+            await this.plugin.saveSettings();
+          })
+      );
+
     // --- Section 1: Cloudflare R2 connection ---
     new Setting(containerEl)
       .setName(t("settings.heading.r2"))
@@ -252,38 +281,5 @@ export class R2PqcSyncSettingTab extends PluginSettingTab {
             await this.plugin.saveSettings();
           });
       });
-
-    // --- Section 4: General ---
-    new Setting(containerEl)
-      .setName(t("settings.heading.general"))
-      .setHeading();
-
-    new Setting(containerEl)
-      .setName(t("settings.language.name"))
-      .setDesc(t("settings.language.desc"))
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOption("auto", t("settings.language.auto"))
-          .addOption("en-US", t("settings.language.enUS"))
-          .setValue(this.plugin.settings.language)
-          .onChange(async (value) => {
-            this.plugin.settings.language = value as LanguagePreference;
-            await this.plugin.saveSettings();
-            this.plugin.applyLocale();
-            this.display();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.debugLogging.name"))
-      .setDesc(t("settings.debugLogging.desc"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.debugLogging)
-          .onChange(async (value) => {
-            this.plugin.settings.debugLogging = value;
-            await this.plugin.saveSettings();
-          })
-      );
   }
 }

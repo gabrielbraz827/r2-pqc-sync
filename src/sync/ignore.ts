@@ -3,6 +3,8 @@ export interface IgnoreOptions {
   ignoredPatterns: string[];
   /** Vault configuration directory from app.vault.configDir (e.g. ".obsidian"). */
   configDir: string;
+  /** Plugin ID used to exclude this plugin's own data.json (defaults to "cloudflare-pqc-sync"). */
+  pluginId?: string;
 }
 
 /**
@@ -23,11 +25,12 @@ function globToRegExp(pattern: string): RegExp {
 export function shouldIgnorePath(path: string, options: IgnoreOptions): boolean {
   const normalized = path.replace(/^\/+/, "");
   const configDir = options.configDir.replace(/^\/+|\/+$/g, "");
+  const pluginId = (options.pluginId ?? "cloudflare-pqc-sync").replace(/^\/+|\/+$/g, "");
 
   // Always protect this plugin's own data.json (holds credentials & local sync state).
   if (
     configDir.length > 0 &&
-    normalized === `${configDir}/plugins/r2-pqc-sync/data.json`
+    normalized === `${configDir}/plugins/${pluginId}/data.json`
   ) {
     return true;
   }

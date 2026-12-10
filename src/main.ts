@@ -244,6 +244,7 @@ export default class R2PqcSyncPlugin extends Plugin {
           syncObsidianDir: this.settings.syncObsidianDir,
           ignoredPatterns: parseIgnorePatterns(this.settings.ignoredPatterns),
           configDir: this.app.vault.configDir,
+          pluginId: this.manifest.id,
         },
         lastSnapshot: this.lastSyncState,
       });
