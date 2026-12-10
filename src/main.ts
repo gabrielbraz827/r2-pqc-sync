@@ -1,4 +1,4 @@
-import { Notice, Plugin } from "obsidian";
+import { Notice, Plugin, getLanguage, requireApiVersion } from "obsidian";
 import { setLocale, t } from "./i18n";
 import { R2Client } from "./r2/client";
 import { ObsidianHttpTransport } from "./r2/obsidian-transport";
@@ -128,7 +128,8 @@ export default class R2PqcSyncPlugin extends Plugin {
   }
 
   applyLocale(): void {
-    setLocale(this.settings.language);
+    const obsidianLocale = requireApiVersion("1.8.7") ? getLanguage() : undefined;
+    setLocale(this.settings.language, obsidianLocale);
     this.updateStatus(this.currentStatus);
   }
 

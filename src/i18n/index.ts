@@ -36,27 +36,30 @@ export function resolveLocale(rawLocale?: string | null): SupportedLocale {
 }
 
 /**
- * Detects the active Obsidian UI language if available in the browser environment.
+ * Detects the active UI language from an explicit Obsidian locale or browser navigator.
  */
-export function detectObsidianLocale(): SupportedLocale {
+export function detectObsidianLocale(obsidianLocale?: string | null): SupportedLocale {
+  if (obsidianLocale) {
+    return resolveLocale(obsidianLocale);
+  }
   try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      const stored = window.localStorage.getItem("language");
-      if (stored) {
-        return resolveLocale(stored);
-      }
-    }
     if (typeof navigator !== "undefined" && navigator.language) {
       return resolveLocale(navigator.language);
     }
   } catch {
-    // Ignore storage/navigator access errors in restricted environments.
+    // Ignore navigator access errors in restricted environments.
   }
   return "en-US";
 }
 
-export function setLocale(preference: LanguagePreference): SupportedLocale {
-  activeLocale = preference === "auto" ? detectObsidianLocale() : resolveLocale(preference);
+export function setLocale(
+  preference: LanguagePreference,
+  obsidianLocale?: string | null
+): SupportedLocale {
+  activeLocale =
+    preference === "auto"
+      ? detectObsidianLocale(obsidianLocale)
+      : resolveLocale(preference);
   return activeLocale;
 }
 

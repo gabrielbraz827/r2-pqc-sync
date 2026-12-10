@@ -1,7 +1,7 @@
 {
   "id": "cloudflare-pqc-sync",
   "name": "R2 Post-Quantum Sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.6.6",
   "description": "Bidirectional vault synchronization with Cloudflare R2 using post-quantum cryptography (ML-KEM-1024 and AES-256-GCM).",
   "author": "Gabriel Braz",
