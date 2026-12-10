@@ -1,6 +1,6 @@
 {
   "name": "r2-pqc-sync",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Bidirectional Obsidian vault synchronization with Cloudflare R2 using post-quantum cryptography.",
   "main": "main.js",
   "scripts": {

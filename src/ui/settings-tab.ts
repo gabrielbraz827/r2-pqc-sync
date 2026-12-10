@@ -2,6 +2,7 @@ import {
   App,
   PluginSettingTab,
   Setting,
+  requireApiVersion,
   type SettingDefinitionItem,
 } from "obsidian";
 import { t, type LanguagePreference } from "../i18n";
@@ -19,7 +20,7 @@ export class R2PqcSyncSettingTab extends PluginSettingTab {
    */
   getSettingDefinitions(): SettingDefinitionItem[] {
     const refresh = () => {
-      if (typeof this.update === "function") {
+      if (requireApiVersion("1.13.0")) {
         this.update();
       }
     };
