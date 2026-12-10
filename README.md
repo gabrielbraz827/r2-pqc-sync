@@ -4,6 +4,67 @@ Bidirectional vault synchronization with **Cloudflare R2** using **post-quantum 
 
 Built to follow Obsidian community plugin standards with full desktop and mobile compatibility (`isDesktopOnly: false`) and an internationalized UI (`en-US` default).
 
+## Why Post-Quantum Protection Today?
+
+Personal knowledge vaults often hold years — or decades — of sensitive information: private journals, medical records, financial notes, research, and personal ideas. Waiting until large-scale quantum computers exist is already too late for long-lived data.
+
+- **Defending against "Harvest Now, Decrypt Later" (HNDL)**: Adversaries can capture encrypted cloud backups or network traffic today and store them until cryptographically relevant quantum computers can break classical RSA and Elliptic Curve (ECC) key exchange algorithms. Protecting your vault with post-quantum cryptography today ensures data synced now remains confidential for decades.
+- **NIST FIPS 203 Standardized Post-Quantum Security**: This plugin uses **ML-KEM-1024** (NIST FIPS 203, Security Category 5 — 256-bit post-quantum security) combined with **AES-256-GCM** (which retains 128-bit security even against Grover's quantum search algorithm) and memory-hard **scrypt** passphrase wrapping.
+- **True Zero-Knowledge Cloud Storage**: Even with a trusted storage provider, encrypting only file contents still leaks metadata (note titles, folder hierarchies, project names). By hashing paths with a keyed **HMAC-SHA256** and encrypting the remote file index (`_meta/manifest.enc`), Cloudflare R2 only ever sees opaque object hashes and authenticated ciphertexts.
+- **Direct Ownership Without Middlemen**: Your vault talks directly to your own Cloudflare R2 bucket via signed HTTPS requests — no third-party sync servers, no vendor lock-in, and zero telemetry.
+
+## How Communication & Protection Work
+
+### 1. Multi-Device Post-Quantum Sync Architecture
+
+```mermaid
+flowchart TD
+    subgraph DeviceA["Device A (Obsidian Desktop / Mobile)"]
+        VA["Local Obsidian Vault"] --> REC["3-Way Reconciler (Local vs Remote vs Last Snapshot)"]
+        REC --> PATH["Path Obfuscation: HMAC-SHA256(pathKey, vaultPath)"]
+        REC --> KEM["Fresh ML-KEM-1024 Encapsulation (publicKey)"]
+        KEM --> HKDF["HKDF-SHA256 + 32B Random Salt -> File Key (FEK)"]
+        HKDF --> AES["AES-256-GCM + AAD (Header + Object Key)"]
+        AES --> ENV["Binary R2PQ Envelope"]
+        ENV --> SIGA["AWS Signature V4 Signer + Obsidian requestUrl (HTTPS)"]
+    end
+
+    subgraph R2["Cloudflare R2 Bucket (Zero-Knowledge Storage)"]
+        KB["_meta/key-bundle.json (ML-KEM-1024 publicKey + scrypt/AES-GCM wrapped secretKey)"]
+        MAN["_meta/manifest.enc (Encrypted vault index & revision)"]
+        OBJ["objects/<hmac-sha256>.r2pq (Encrypted note & attachment envelopes)"]
+    end
+
+    subgraph DeviceB["Device B (Obsidian Desktop / Mobile)"]
+        SIGB["AWS Signature V4 Signer + Obsidian requestUrl (HTTPS)"] --> UNLOCK["Unlock ML-KEM-1024 secretKey via Passphrase (scrypt + AES-256-GCM)"]
+        UNLOCK --> DEC["ML-KEM-1024 Decapsulate -> HKDF-SHA256 -> Verify AAD & Decrypt AES-256-GCM"]
+        DEC --> VB["Local Obsidian Vault"]
+    end
+
+    SIGA -->|"PUT encrypted objects & manifest"| OBJ
+    SIGA -->|"PUT encrypted manifest"| MAN
+    SIGA <-->|"GET / PUT key bundle"| KB
+    KB -->|"GET key bundle"| SIGB
+    MAN -->|"GET encrypted manifest"| SIGB
+    OBJ -->|"GET encrypted objects"| SIGB
+```
+
+### 2. Per-Object Encryption & Tamper Protection Flow
+
+```mermaid
+flowchart LR
+    P["Plaintext File / Manifest"] --> GCM["AES-256-GCM Encrypt"]
+    PK["ML-KEM-1024 Public Key"] --> ENCAP["ML-KEM-1024 Encapsulate"]
+    ENCAP -->|"Shared Secret (32B)"| HKDF["HKDF-SHA256 + Random Salt (32B)"]
+    ENCAP -->|"KEM Ciphertext (1568B)"| HDR["Envelope Header (R2PQ + v1 + KeyID + KEM CT + Salt + Nonce)"]
+    HKDF -->|"Unique 256-bit FEK"| GCM
+    HDR -->|"Authenticated as AAD with Object Key"| GCM
+    GCM -->|"Ciphertext + 128-bit Auth Tag"| OUT["Upload to Cloudflare R2"]
+```
+
+- **Unique key per upload**: Every file upload and manifest update performs a fresh **ML-KEM-1024** encapsulation with a random 32-byte salt and 12-byte nonce — no symmetric encryption key is ever reused.
+- **Anti-tampering & anti-swap binding**: Both the full binary envelope header and the target object key are cryptographically bound as **Associated Authenticated Data (AAD)**, so any modified byte or swapped object in R2 fails authentication immediately on decryption.
+
 ## Features
 
 - **Direct Cloudflare R2 integration**: Pure TypeScript AWS Signature Version 4 (SigV4) client built on Obsidian's `requestUrl` API — no CORS issues, no proxy servers, and no Node-only dependencies.
